@@ -1,0 +1,274 @@
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+export function mountLobby({ lenis, reduceMotion, onEnter }) {
+  const mount = document.querySelector("#lobby-mount");
+  const portfolio = document.querySelector(".portfolio-shell");
+
+  mount.innerHTML = `
+    <div class="lobby-scroll-track" aria-hidden="true"></div>
+    <section class="lobby" aria-label="Pembuka portfolio Abdulloh">
+      <div class="lobby-grid" aria-hidden="true"></div>
+      <div class="lobby-topline mono">
+        <span><i></i> ENTRANCE</span>
+        <span>001 — 2026</span>
+      </div>
+
+      <div class="lobby-name" aria-label="ABDULLOH">
+        <span class="lobby-a-wrap" aria-hidden="true">
+          <svg class="lobby-a" viewBox="0 0 100 100" role="img" aria-label="Huruf A">
+            <path d="M50 1L98 99H63L56 74H44L37 99H2Z" />
+          </svg>
+        </span>
+        <span class="lobby-rest">B</span>
+        <span class="lobby-rest">D</span>
+        <span class="lobby-rest">U</span>
+        <span class="lobby-rest">L</span>
+        <span class="lobby-rest">L</span>
+        <span class="lobby-rest">O</span>
+        <span class="lobby-rest">H</span>
+      </div>
+
+      <div class="lobby-side-label mono" aria-hidden="true">SCROLL TO ENTER</div>
+      <div class="lobby-coordinate mono" aria-hidden="true">LAT 7.8014° S / LNG 110.3647° E</div>
+      <div class="lobby-crosshair" aria-hidden="true"><i></i><i></i></div>
+      <div class="lobby-orbit lobby-orbit-one" aria-hidden="true"></div>
+      <div class="lobby-orbit lobby-orbit-two" aria-hidden="true"></div>
+      ${Array.from({ length: 12 }, (_, index) => `<span class="lobby-particle particle-${index + 1}" aria-hidden="true"></span>`).join("")}
+
+      <button class="lobby-skip mono" type="button">SKIP INTRO ↗</button>
+
+      <div class="lobby-a-fill" aria-hidden="true"></div>
+      <div class="lobby-loading" role="status" aria-live="polite">
+        <div class="lobby-loading-top mono"><span>ABDULLOH / SYSTEM</span><span>ENTERING PORTFOLIO</span></div>
+        <div class="lobby-loading-main">
+          <p class="mono">LOADING EXPERIENCE</p>
+          <div class="lobby-counter"><span>00</span><i>%</i></div>
+          <div class="lobby-progress"><span></span></div>
+        </div>
+      </div>
+      <div class="lobby-reveal" aria-hidden="true"></div>
+    </section>
+  `;
+
+  document.body.classList.add("lobby-active");
+  document.documentElement.classList.add("lobby-active");
+  portfolio.style.display = "none";
+  lenis.start();
+  history.scrollRestoration = "manual";
+  window.scrollTo(0, 0);
+  lenis.scrollTo(0, { immediate: true });
+  window.requestAnimationFrame(() => {
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    window.scrollTo(0, 0);
+    lenis.scrollTo(0, { immediate: true });
+    window.requestAnimationFrame(() => {
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      window.scrollTo(0, 0);
+      lenis.scrollTo(0, { immediate: true });
+      ScrollTrigger.refresh();
+    });
+  });
+
+  const lobby = mount.querySelector(".lobby");
+  const track = mount.querySelector(".lobby-scroll-track");
+  const aWrap = mount.querySelector(".lobby-a-wrap");
+  const aFill = mount.querySelector(".lobby-a-fill");
+  const skip = mount.querySelector(".lobby-skip");
+  const loading = mount.querySelector(".lobby-loading");
+
+  let loadingStarted = false;
+  let loadingVisible = false;
+  let entered = false;
+  let loadingTween;
+  let coverTween;
+  let zoomTimeline;
+  const lobbyScrollTriggers = [];
+
+  function calculateLetterScale() {
+    const rect = aWrap.getBoundingClientRect();
+    const width = aWrap.offsetWidth;
+    const height = aWrap.offsetHeight;
+    if (!width || !height) return { scale: 30, x: 0, y: 0 };
+
+    const currentX = Number(gsap.getProperty(aWrap, "x")) || 0;
+    const currentY = Number(gsap.getProperty(aWrap, "y")) || 0;
+    const centerX = rect.left + rect.width / 2 - currentX;
+    const centerY = rect.top + rect.height / 2 - currentY;
+    const targetX = window.innerWidth / 2 - centerX;
+    const targetY = window.innerHeight / 2 - centerY;
+    const farthestCorner = Math.hypot(window.innerWidth / 2, window.innerHeight / 2);
+
+    return {
+      scale: Math.max((2 * farthestCorner) / width, (2 * farthestCorner) / height) * 1.08,
+      x: targetX,
+      y: targetY,
+    };
+  }
+
+  function getCoverRadius() {
+    return Math.hypot(window.innerWidth / 2, window.innerHeight / 2) + Math.max(12, window.devicePixelRatio * 2);
+  }
+
+  let letterTransform = calculateLetterScale();
+  gsap.set(aFill, { clipPath: "circle(0px at 50% 50%)" });
+
+  if (!reduceMotion) {
+    gsap.timeline({ defaults: { ease: "power4.out" } })
+      .from(".lobby-topline", { y: -24, opacity: 0, duration: 0.8 })
+      .from(".lobby-name", { y: 70, opacity: 0, scale: 0.92, duration: 1.35 }, "-=0.4")
+      .from(".lobby-side-label, .lobby-coordinate, .lobby-skip", { opacity: 0, x: 14, duration: 0.65, stagger: 0.08 }, "-=0.7");
+
+    gsap.to(".lobby-particle", {
+      y: "random(-34, 34)",
+      x: "random(-28, 28)",
+      rotation: "random(-180, 180)",
+      duration: "random(2.4, 5)",
+      repeat: -1,
+      yoyo: true,
+      ease: "sine.inOut",
+      stagger: { each: 0.12, from: "random" },
+    });
+    gsap.to(".lobby-orbit-one", { rotation: 360, duration: 18, repeat: -1, ease: "none" });
+    gsap.to(".lobby-orbit-two", { rotation: -360, duration: 24, repeat: -1, ease: "none" });
+    gsap.to(".lobby-crosshair", { rotation: 180, duration: 12, repeat: -1, ease: "none" });
+
+    zoomTimeline = gsap.timeline({
+      defaults: { ease: "none" },
+      onComplete: coverViewport,
+      scrollTrigger: {
+        trigger: track,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 1.15,
+        invalidateOnRefresh: true,
+      },
+    });
+    lobbyScrollTriggers.push(zoomTimeline.scrollTrigger);
+
+    zoomTimeline
+      .to(aWrap, {
+        x: () => calculateLetterScale().x,
+        y: () => calculateLetterScale().y,
+        scale: () => calculateLetterScale().scale,
+        duration: 0.8,
+        transformOrigin: "50% 50%",
+      })
+      .to(".lobby-rest", {
+        opacity: 0,
+        yPercent: -55,
+        filter: "blur(10px)",
+        duration: 0.2,
+      }, "<");
+  } else {
+    gsap.set(aWrap, letterTransform);
+    gsap.set(".lobby-rest", { opacity: 0 });
+    coverViewport();
+  }
+
+  function coverViewport() {
+    if (loadingStarted || entered) return;
+    loadingStarted = true;
+    lobbyScrollTriggers.forEach((trigger) => trigger.disable(false, true));
+    skip.disabled = true;
+
+    const radius = getCoverRadius();
+    gsap.set(aFill, { opacity: 1 });
+    coverTween = gsap.to(aFill, {
+      clipPath: `circle(${radius}px at 50% 50%)`,
+      duration: reduceMotion ? 0 : 0.28,
+      ease: "power2.in",
+      onComplete: startLoading,
+    });
+  }
+
+  function startLoading() {
+    if (loadingVisible || entered) return;
+    loadingVisible = true;
+    gsap.set(aFill, { opacity: 1 });
+    gsap.to(loading, { autoAlpha: 1, duration: reduceMotion ? 0 : 0.35, ease: "power2.out" });
+    gsap.to(".lobby-topline, .lobby-side-label, .lobby-coordinate, .lobby-skip, .lobby-particle, .lobby-orbit, .lobby-crosshair", {
+      opacity: 0,
+      duration: reduceMotion ? 0 : 0.25,
+    });
+
+    const state = { percentage: 0 };
+    loadingTween = gsap.to(state, {
+      percentage: 100,
+      duration: reduceMotion ? 0.6 : 2,
+      ease: "power2.inOut",
+      onUpdate: () => {
+        const value = Math.round(state.percentage);
+        loading.querySelector(".lobby-counter span").textContent = String(value).padStart(2, "0");
+        gsap.set(".lobby-progress span", { scaleX: value / 100 });
+      },
+      onComplete: enterPortfolio,
+    });
+  }
+
+  function enterPortfolio() {
+    if (entered) return;
+    entered = true;
+    if (loadingTween) loadingTween.kill();
+    if (coverTween) coverTween.kill();
+    lobbyScrollTriggers.forEach((trigger) => trigger.kill());
+
+    const reveal = mount.querySelector(".lobby-reveal");
+    const duration = reduceMotion ? 0.35 : 0.9;
+
+    gsap
+      .timeline({
+        onComplete: () => {
+          portfolio.style.display = "block";
+          portfolio.setAttribute("aria-hidden", "false");
+          portfolio.classList.add("is-visible");
+          mount.replaceChildren();
+          document.body.classList.remove("lobby-active");
+          document.documentElement.classList.remove("lobby-active");
+          window.scrollTo(0, 0);
+          lenis.start();
+          lenis.scrollTo(0, { immediate: true });
+          ScrollTrigger.refresh(true);
+          onEnter?.();
+        },
+      })
+      .to(loading, { autoAlpha: 0, duration: reduceMotion ? 0.1 : 0.25 })
+      .set(reveal, { clipPath: "circle(0% at 50% 50%)" })
+      .set(portfolio, { visibility: "visible" })
+      .to(reveal, {
+        clipPath: "circle(150% at 50% 50%)",
+        duration,
+        ease: "power4.inOut",
+      }, "-=0.05")
+      .set(lobby, { visibility: "hidden" });
+  }
+
+  if (skip) {
+    skip.addEventListener("click", enterPortfolio);
+  }
+
+  window.addEventListener("resize", () => {
+    if (entered) return;
+    if (loadingStarted) {
+      const radius = getCoverRadius();
+      if (loadingVisible) {
+        gsap.set(aFill, { clipPath: `circle(${radius}px at 50% 50%)` });
+      } else {
+        if (coverTween) coverTween.kill();
+        coverTween = gsap.to(aFill, {
+          clipPath: `circle(${radius}px at 50% 50%)`,
+          duration: reduceMotion ? 0 : 0.18,
+          ease: "power2.in",
+          onComplete: startLoading,
+        });
+      }
+      return;
+    }
+    if (reduceMotion) return;
+    letterTransform = calculateLetterScale();
+    if (zoomTimeline) zoomTimeline.invalidate();
+    ScrollTrigger.refresh();
+  });
+}
