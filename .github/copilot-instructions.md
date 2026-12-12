@@ -5,7 +5,7 @@
 - This is a single-page Indonesian portfolio built with vanilla JavaScript and Vite.
 - Source application code is in `src/`; the entry module is `src/main.js`, reusable page content is in `src/data.js`, and all styles are in `src/style.css`.
 - `index.html` provides the Vite mount point and loads `/src/main.js`.
-- Static assets are in `assets/images/` and must be referenced through absolute paths such as `/assets/images/name.jpg`.
+- Static assets are in `public/assets/images/` and `public/memories/`; reference them through absolute paths such as `/assets/images/name.jpg` and `/memories/name.jpg`.
 - The main dependencies are GSAP (including `ScrollTrigger`), Lenis smooth scrolling, and Vite.
 
 ## Commands
@@ -61,7 +61,7 @@
 - Add or edit project entries only in the `projects` array in `src/data.js`.
 - Use the project fields `number`, `name`, `description`, `technologies`, `image`, `liveUrl`, and `repoUrl`.
 - Use `null` for an unavailable project URL; the existing renderer will show an editable placeholder.
-- Keep image names and paths consistent and place new images in `assets/images/`.
+- Keep image names and paths consistent; place site images in `public/assets/images/` and memories in `public/memories/`.
 - Verify that every local image path and external URL used in data or markup resolves correctly.
 
 ## Validation

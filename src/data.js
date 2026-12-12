@@ -9,7 +9,7 @@ export const skills = [
   { name: "TEAM WORK", index: "06", note: "Kolaborasi" },
 ];
 
-// Add photos under /assets/images/memories/ and set each src and alt below.
+// Add photos under public/memories/ and set each src and alt below.
 export const memories = [
   { id: 1, src: "/memories/2.png", alt: "Friends together — add a description", objectPosition: "center", aspectRatio: null },
   { id: 2, src: "/memories/3.jpg", alt: "Friends together — add a description", objectPosition: "center", aspectRatio: null },
