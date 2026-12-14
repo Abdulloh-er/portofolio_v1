@@ -94,7 +94,7 @@ document.querySelector("#app").innerHTML = `
       </div>
       <figure class="hero-portrait">
         <div class="portrait-frame" aria-hidden="true"></div>
-        <img src="/dist/assets/images/profile.png" alt="Foto pribadi Abdulloh" fetchpriority="high" />
+        <img src="/assets/images/profile.png" alt="Foto pribadi Abdulloh" fetchpriority="high" />
         <figcaption class="mono"><span>ABDULLOH</span><span>ARN-262</span></figcaption>
       </figure>
       <div class="hero-track mono" aria-label="Minat Abdulloh">
