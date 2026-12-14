@@ -1,7 +1,8 @@
-const fs = require("node:fs");
-const path = require("node:path");
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = path.resolve(__dirname, "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourceFiles = [
   path.join(root, "index.html"),
   ...listFiles(path.join(root, "src")).filter((file) => /\.(?:html|js|jsx|ts|tsx|css)$/i.test(file)),

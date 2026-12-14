@@ -2,9 +2,10 @@
 
 ## Project overview
 
-- This is a single-page Indonesian portfolio built with vanilla JavaScript and Vite.
-- Source application code is in `src/`; the entry module is `src/main.js`, reusable page content is in `src/data.js`, and all styles are in `src/style.css`.
-- `index.html` provides the Vite mount point and loads `/src/main.js`.
+- This is a single-page Indonesian portfolio built with React and Vite.
+- Source application code is in `src/`; React mounts from `src/main.jsx` and `src/App.jsx`, reusable page content is in `src/data.js`, and all styles are in `src/style.css`.
+- `src/portfolio.js` contains the existing GSAP/Lenis-driven portfolio runtime, mounted by the React app.
+- `index.html` provides the React mount point and loads `/src/main.jsx`.
 - Static assets are in `public/assets/images/` and `public/memories/`; reference them through absolute paths such as `/assets/images/name.jpg` and `/memories/name.jpg`.
 - The main dependencies are GSAP (including `ScrollTrigger`), Lenis smooth scrolling, and Vite.
 
@@ -19,7 +20,7 @@
 ## Code organization and conventions
 
 - Keep content data (education entries, skills, projects, labels, links, and technologies) in `src/data.js`.
-- Keep DOM structure and runtime behavior in `src/main.js`. The page is rendered by assigning HTML to `#app`; preserve this architecture unless a change explicitly requires a framework or component structure.
+- Keep the React bootstrap in `src/main.jsx` and the app lifecycle in `src/App.jsx`. The existing portfolio runtime in `src/portfolio.js` builds its DOM inside the React-owned `#app` mount; preserve this integration unless a task explicitly calls for converting the page itself into React components.
 - Keep visual rules in `src/style.css`. Reuse existing custom properties from `:root` instead of introducing duplicate color values.
 - Use the existing visual language: sky blue, ink navy, cloud white, red accents, bold editorial typography, small mono labels, and strong section numbering.
 - Preserve the existing Indonesian and Indonesian-English copy tone unless the user requests localization or copy changes.
