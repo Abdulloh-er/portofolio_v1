@@ -128,7 +128,7 @@ export const projects = [
     description: "Kumpulan proyek IT yang dikembangkan sendiri maupun bersama teman dan terus diperbarui.",
     technologies: ["HTML", "CSS", "JavaScript", "Python"],
     image: "/assets/images/it.jpg",
-    liveUrl: "https://adul1990.pythonanywhere.com/",
+    liveUrl: "https://way-of-the-warrior-habitflow.vercel.app/",
     repoUrl: null,
   },
 ];
