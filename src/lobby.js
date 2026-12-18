@@ -85,6 +85,8 @@ export function mountLobby({ lenis, reduceMotion, onEnter }) {
   let loadingTween;
   let coverTween;
   let zoomTimeline;
+  let introTimeline;
+  const decorativeTweens = [];
   const lobbyScrollTriggers = [];
 
   function calculateLetterScale() {
@@ -116,12 +118,12 @@ export function mountLobby({ lenis, reduceMotion, onEnter }) {
   gsap.set(aFill, { clipPath: "circle(0px at 50% 50%)" });
 
   if (!reduceMotion) {
-    gsap.timeline({ defaults: { ease: "power4.out" } })
+    introTimeline = gsap.timeline({ defaults: { ease: "power4.out" } })
       .from(".lobby-topline", { y: -24, opacity: 0, duration: 0.8 })
       .from(".lobby-name", { y: 70, opacity: 0, scale: 0.92, duration: 1.35 }, "-=0.4")
       .from(".lobby-side-label, .lobby-coordinate, .lobby-skip", { opacity: 0, x: 14, duration: 0.65, stagger: 0.08 }, "-=0.7");
 
-    gsap.to(".lobby-particle", {
+    decorativeTweens.push(gsap.to(".lobby-particle", {
       y: "random(-34, 34)",
       x: "random(-28, 28)",
       rotation: "random(-180, 180)",
@@ -130,20 +132,22 @@ export function mountLobby({ lenis, reduceMotion, onEnter }) {
       yoyo: true,
       ease: "sine.inOut",
       stagger: { each: 0.12, from: "random" },
-    });
-    gsap.to(".lobby-orbit-one", { rotation: 360, duration: 18, repeat: -1, ease: "none" });
-    gsap.to(".lobby-orbit-two", { rotation: -360, duration: 24, repeat: -1, ease: "none" });
-    gsap.to(".lobby-crosshair", { rotation: 180, duration: 12, repeat: -1, ease: "none" });
+    }));
+    decorativeTweens.push(gsap.to(".lobby-orbit-one", { rotation: 360, duration: 18, repeat: -1, ease: "none" }));
+    decorativeTweens.push(gsap.to(".lobby-orbit-two", { rotation: -360, duration: 24, repeat: -1, ease: "none" }));
+    decorativeTweens.push(gsap.to(".lobby-crosshair", { rotation: 180, duration: 12, repeat: -1, ease: "none" }));
 
     zoomTimeline = gsap.timeline({
       defaults: { ease: "none" },
-      onComplete: coverViewport,
       scrollTrigger: {
         trigger: track,
         start: "top top",
         end: "bottom bottom",
-        scrub: 1.15,
+        scrub: true,
         invalidateOnRefresh: true,
+        onUpdate: (trigger) => {
+          if (trigger.progress >= 0.999) coverViewport();
+        },
       },
     });
     lobbyScrollTriggers.push(zoomTimeline.scrollTrigger);
@@ -171,6 +175,8 @@ export function mountLobby({ lenis, reduceMotion, onEnter }) {
   function coverViewport() {
     if (loadingStarted || entered) return;
     loadingStarted = true;
+    introTimeline?.kill();
+    decorativeTweens.forEach((tween) => tween.kill());
     lobbyScrollTriggers.forEach((trigger) => trigger.disable(false, true));
     skip.disabled = true;
 
@@ -213,6 +219,11 @@ export function mountLobby({ lenis, reduceMotion, onEnter }) {
     entered = true;
     if (loadingTween) loadingTween.kill();
     if (coverTween) coverTween.kill();
+    if (introTimeline) introTimeline.kill();
+    if (zoomTimeline) zoomTimeline.kill();
+    decorativeTweens.forEach((tween) => tween.kill());
+    skip.removeEventListener("click", enterPortfolio);
+    window.removeEventListener("resize", handleResize);
     lobbyScrollTriggers.forEach((trigger) => trigger.kill());
 
     const reveal = mount.querySelector(".lobby-reveal");
@@ -249,7 +260,7 @@ export function mountLobby({ lenis, reduceMotion, onEnter }) {
     skip.addEventListener("click", enterPortfolio);
   }
 
-  window.addEventListener("resize", () => {
+  function handleResize() {
     if (entered) return;
     if (loadingStarted) {
       const radius = getCoverRadius();
@@ -270,5 +281,7 @@ export function mountLobby({ lenis, reduceMotion, onEnter }) {
     letterTransform = calculateLetterScale();
     if (zoomTimeline) zoomTimeline.invalidate();
     ScrollTrigger.refresh();
-  });
+  }
+
+  window.addEventListener("resize", handleResize);
 }

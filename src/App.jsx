@@ -6,15 +6,25 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
+    let disposePortfolio;
 
-    import("./portfolio.js").catch((error) => {
-      if (!active) return;
-      console.error("Failed to load the portfolio.", error);
-      setLoadError(true);
-    });
+    import("./portfolio.js")
+      .then(({ disposeCertificateArchive }) => {
+        if (!active) {
+          disposeCertificateArchive();
+          return;
+        }
+        disposePortfolio = disposeCertificateArchive;
+      })
+      .catch((error) => {
+        if (!active) return;
+        console.error("Failed to load the portfolio.", error);
+        setLoadError(true);
+      });
 
     return () => {
       active = false;
+      disposePortfolio?.();
     };
   }, []);
 

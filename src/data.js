@@ -128,7 +128,31 @@ export const projects = [
     description: "Kumpulan proyek IT yang dikembangkan sendiri maupun bersama teman dan terus diperbarui.",
     technologies: ["HTML", "CSS", "JavaScript", "Python"],
     image: "/assets/images/it.jpg",
+    liveUrl: "https://abdulloh-er.github.io/bca_sicing.github.io/",
+    repoUrl: null,
+  },
+  {
+    number: "04",
+    name: "HABITFLOW",
+    description: "A personal web project about turning everyday goals into small, trackable habits through a focused digital experience.",
+    technologies: ["Web Development", "Habit Building", "UI Design"],
+    image: "/assets/images/it2.jpeg",
     liveUrl: "https://way-of-the-warrior-habitflow.vercel.app/",
     repoUrl: null,
   },
+];
+
+export const certificates = [
+  {
+    number: "01",
+    title: "Dasar Web Development",
+    platform: "Mahir.dev",
+    issuedAt: "23 November 2026 · 14:24 UTC",
+    credentialId: "MAHIR-C-2026-4GDP-3ZAG-QRYY",
+    url: "https://mahir.dev/sertifikat/c2261065-e08a-4bb7-803b-dee651104c58",
+    previewUrl: "https://mahir.dev/api/certificates/c2261065-e08a-4bb7-803b-dee651104c58/artifact/png",
+    verified: true,
+  },
+  { number: "02" },
+  { number: "03" },
 ];

@@ -5,6 +5,7 @@ import { education, skills, projects } from "./data.js";
 import { mountLobby } from "./lobby.js";
 import { initMemoriesGallery, memoriesGalleryMarkup } from "./memories-gallery.js";
 import { initWorksGallery } from "./works-gallery.js";
+import { certificateArchiveMarkup, initCertificateArchive } from "./certificate-archive.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -152,6 +153,9 @@ document.querySelector("#app").innerHTML = `
         </div>
       </div>
     </section>
+
+    ${certificateArchiveMarkup()}
+
   </main>
 
   <footer id="contact">
@@ -213,6 +217,7 @@ mountLobby({
 
 initMemoriesGallery({ reduceMotion });
 initWorksGallery();
+export const disposeCertificateArchive = initCertificateArchive();
 
 const sections = ["home", "about", "memories", "skills", "works"];
 sections.forEach((id) => {
