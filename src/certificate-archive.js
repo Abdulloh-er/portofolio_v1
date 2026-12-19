@@ -3,13 +3,17 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { certificates } from "./data.js";
 
 const escapeHTML = (value) =>
-  String(value).replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[character]);
+  String(value).replace(
+    /[&<>"']/g,
+    (character) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[character],
+  );
 
 const archiveEntryMarkup = (certificate) => {
   if (!certificate.title || !certificate.url) {
@@ -96,14 +100,11 @@ export function certificateArchiveMarkup() {
           <a class="certificate-cta" href="${escapeHTML(featured.url)}" target="_blank" rel="noopener noreferrer">
             <span>VIEW CERTIFICATE</span><b aria-hidden="true">↗</b>
           </a>
-          <span class="certificate-detail-index mono" aria-hidden="true">01 <i>—</i> 01</span>
+         
         </div>
       </article>
 
-      <div class="certificate-archive-heading">
-        <p class="mono">THE ARCHIVE</p><span class="mono">MORE TO COME, IN TIME</span>
-      </div>
-      <div class="certificate-archive-grid">${archiveEntries.map(archiveEntryMarkup).join("")}</div>
+      
     </section>
   `;
 }
@@ -118,63 +119,67 @@ export function initCertificateArchive() {
 
   const context = gsap.context(() => {
     const media = gsap.matchMedia(section);
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from(".certificate-heading > *, .certificate-intro-aside > *", {
-        y: 28,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.12,
-        ease: "power3.out",
-        scrollTrigger: { trigger: section.querySelector(".certificate-intro"), start: "top 78%", once: true },
-      });
+    media.add(
+      "(prefers-reduced-motion: no-preference)",
+      () => {
+        gsap.from(".certificate-heading > *, .certificate-intro-aside > *", {
+          y: 28,
+          opacity: 0,
+          duration: 0.9,
+          stagger: 0.12,
+          ease: "power3.out",
+          scrollTrigger: { trigger: section.querySelector(".certificate-intro"), start: "top 78%", once: true },
+        });
 
-      gsap.from(".certificate-preview, .certificate-details > *", {
-        y: 42,
-        opacity: 0,
-        scale: 0.985,
-        duration: 1,
-        stagger: 0.12,
-        ease: "power3.out",
-        scrollTrigger: { trigger: section.querySelector(".certificate-feature"), start: "top 76%", once: true },
-      });
+        gsap.from(".certificate-preview, .certificate-details > *", {
+          y: 42,
+          opacity: 0,
+          scale: 0.985,
+          duration: 1,
+          stagger: 0.12,
+          ease: "power3.out",
+          scrollTrigger: { trigger: section.querySelector(".certificate-feature"), start: "top 76%", once: true },
+        });
 
-      gsap.from(".certificate-slot, .certificate-record", {
-        y: 24,
-        opacity: 0,
-        stagger: 0.12,
-        duration: 0.75,
-        ease: "power3.out",
-        scrollTrigger: { trigger: section.querySelector(".certificate-archive-grid"), start: "top 88%", once: true },
-      });
+        gsap.from(".certificate-slot, .certificate-record", {
+          y: 24,
+          opacity: 0,
+          stagger: 0.12,
+          duration: 0.75,
+          ease: "power3.out",
+          scrollTrigger: { trigger: section.querySelector(".certificate-archive-grid"), start: "top 88%", once: true },
+        });
 
-      const spotlight = gsap.to(".certificate-spotlight", {
-        xPercent: 18,
-        yPercent: -14,
-        duration: 8,
-        ease: "sine.inOut",
-        yoyo: true,
-        repeat: -1,
-        paused: true,
-      });
+        const spotlight = gsap.to(".certificate-spotlight", {
+          xPercent: 18,
+          yPercent: -14,
+          duration: 8,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1,
+          paused: true,
+        });
 
-      ScrollTrigger.create({
-        trigger: section.querySelector(".certificate-preview"),
-        start: "top bottom",
-        end: "bottom top",
-        onToggle: (self) => (self.isActive ? spotlight.play() : spotlight.pause()),
-      });
+        ScrollTrigger.create({
+          trigger: section.querySelector(".certificate-preview"),
+          start: "top bottom",
+          end: "bottom top",
+          onToggle: (self) => (self.isActive ? spotlight.play() : spotlight.pause()),
+        });
 
-      gsap.to(".certificate-orbit", {
-        yPercent: -18,
-        ease: "none",
-        scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: 1 },
-      });
-      gsap.to(".certificate-intro-index", {
-        yPercent: 12,
-        ease: "none",
-        scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: 1.6 },
-      });
-    }, section);
+        gsap.to(".certificate-orbit", {
+          yPercent: -18,
+          ease: "none",
+          scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: 1 },
+        });
+        gsap.to(".certificate-intro-index", {
+          yPercent: 12,
+          ease: "none",
+          scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: 1.6 },
+        });
+      },
+      section,
+    );
 
     return () => media.revert();
   }, section);

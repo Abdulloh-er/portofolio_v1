@@ -125,7 +125,7 @@ export const projects = [
   {
     number: "03",
     name: "PROJECT IT",
-    description: "Kumpulan proyek IT yang dikembangkan sendiri maupun bersama teman dan terus diperbarui.",
+    description: "Slicing web BCA.",
     technologies: ["HTML", "CSS", "JavaScript", "Python"],
     image: "/assets/images/it.jpg",
     liveUrl: "https://abdulloh-er.github.io/bca_sicing.github.io/",
@@ -134,7 +134,7 @@ export const projects = [
   {
     number: "04",
     name: "HABITFLOW",
-    description: "A personal web project about turning everyday goals into small, trackable habits through a focused digital experience.",
+    description: "A personal web project yang dibuat untuk melacak kebiasaan yang dapat diukur melalui pengalaman digital yang fokus.",
     technologies: ["Web Development", "Habit Building", "UI Design"],
     image: "/assets/images/it2.jpeg",
     liveUrl: "https://way-of-the-warrior-habitflow.vercel.app/",
