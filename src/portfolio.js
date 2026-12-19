@@ -163,7 +163,7 @@ document.querySelector("#app").innerHTML = `
     <div class="footer-content">
       <p class="mono">LET'S BUILD SOMETHING</p>
       <a class="footer-email" href="mailto:abdul.prime.id@gmail.com">abdul.prime.id@gmail.com</a>
-      <div class="footer-links"><a href="https://github.com/Abdulloh-er" target="_blank" rel="noreferrer">GITHUB ↗</a><a href="https://instagram.com/b_dullsc" target="_blank" rel="noreferrer">INSTAGRAM ↗</a><a href="mailto:abdul.prime.id@gmail.com">EMAIL ↗</a></div>
+      <div class="footer-links"><a href="https://github.com/Abdulloh-er" target="_blank" rel="noreferrer">GITHUB ↗</a><a href="https://instagram.com/b_dullllls" target="_blank" rel="noreferrer">INSTAGRAM ↗</a><a href="mailto:abdul.prime.id@gmail.com">EMAIL ↗</a></div>
       <p class="copyright mono">© 2026 ABDULLOH. ALL RIGHTS RESERVED.</p>
     </div>
   </footer>

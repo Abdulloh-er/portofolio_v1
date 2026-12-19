@@ -55,6 +55,7 @@ body.lobby-active {
   background: var(--sky);
   color: var(--ink);
   isolation: isolate;
+  will-change: opacity;
 }
 
 .lobby-grid {
@@ -252,25 +253,17 @@ body.lobby-active {
   outline-offset: 5px;
 }
 
-.lobby-a-fill {
-  position: absolute;
-  z-index: 6;
-  inset: 0;
-  background: var(--ink);
-  opacity: 0;
-  pointer-events: none;
-}
-
 .lobby-loading {
-  position: absolute;
-  z-index: 20;
+  position: fixed;
+  z-index: 999;
   inset: 0;
   display: grid;
   grid-template-rows: 82px 1fr;
   background: var(--cloud);
   color: var(--ink);
-  opacity: 0;
-  visibility: hidden;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: none;
 }
 
 .lobby-loading-top {

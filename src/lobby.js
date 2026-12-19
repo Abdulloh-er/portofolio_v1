@@ -38,17 +38,16 @@ export function mountLobby({ lenis, reduceMotion, onEnter }) {
 
       <button class="lobby-skip mono" type="button">SKIP INTRO ↗</button>
 
-      <div class="lobby-a-fill" aria-hidden="true"></div>
-      <div class="lobby-loading" role="status" aria-live="polite">
-        <div class="lobby-loading-top mono"><span>ABDULLOH / SYSTEM</span><span>ENTERING PORTFOLIO</span></div>
-        <div class="lobby-loading-main">
-          <p class="mono">LOADING EXPERIENCE</p>
-          <div class="lobby-counter"><span>00</span><i>%</i></div>
-          <div class="lobby-progress"><span></span></div>
-        </div>
-      </div>
       <div class="lobby-reveal" aria-hidden="true"></div>
     </section>
+    <div class="lobby-loading" role="status" aria-live="polite" aria-hidden="true">
+      <div class="lobby-loading-top mono"><span>ABDULLOH / SYSTEM</span><span>ENTERING PORTFOLIO</span></div>
+      <div class="lobby-loading-main">
+        <p class="mono">LOADING EXPERIENCE</p>
+        <div class="lobby-counter"><span>00</span><i>%</i></div>
+        <div class="lobby-progress"><span></span></div>
+      </div>
+    </div>
   `;
 
   document.body.classList.add("lobby-active");
@@ -75,19 +74,17 @@ export function mountLobby({ lenis, reduceMotion, onEnter }) {
   const lobby = mount.querySelector(".lobby");
   const track = mount.querySelector(".lobby-scroll-track");
   const aWrap = mount.querySelector(".lobby-a-wrap");
-  const aFill = mount.querySelector(".lobby-a-fill");
   const skip = mount.querySelector(".lobby-skip");
   const loading = mount.querySelector(".lobby-loading");
 
-  let loadingStarted = false;
-  let loadingVisible = false;
-  let entered = false;
+  let phase = "lobby-active";
+  let endpointHandled = false;
   let loadingTween;
-  let coverTween;
   let zoomTimeline;
   let introTimeline;
   const decorativeTweens = [];
   const lobbyScrollTriggers = [];
+  const fadeStart = 0.6;
 
   function calculateLetterScale() {
     const rect = aWrap.getBoundingClientRect();
@@ -95,13 +92,14 @@ export function mountLobby({ lenis, reduceMotion, onEnter }) {
     const height = aWrap.offsetHeight;
     if (!width || !height) return { scale: 30, x: 0, y: 0 };
 
+    const viewport = lobby.getBoundingClientRect();
     const currentX = Number(gsap.getProperty(aWrap, "x")) || 0;
     const currentY = Number(gsap.getProperty(aWrap, "y")) || 0;
     const centerX = rect.left + rect.width / 2 - currentX;
     const centerY = rect.top + rect.height / 2 - currentY;
-    const targetX = window.innerWidth / 2 - centerX;
-    const targetY = window.innerHeight / 2 - centerY;
-    const farthestCorner = Math.hypot(window.innerWidth / 2, window.innerHeight / 2);
+    const targetX = viewport.left + viewport.width / 2 - centerX;
+    const targetY = viewport.top + viewport.height / 2 - centerY;
+    const farthestCorner = Math.hypot(viewport.width / 2, viewport.height / 2);
 
     return {
       scale: Math.max((2 * farthestCorner) / width, (2 * farthestCorner) / height) * 1.08,
@@ -110,12 +108,7 @@ export function mountLobby({ lenis, reduceMotion, onEnter }) {
     };
   }
 
-  function getCoverRadius() {
-    return Math.hypot(window.innerWidth / 2, window.innerHeight / 2) + Math.max(12, window.devicePixelRatio * 2);
-  }
-
-  let letterTransform = calculateLetterScale();
-  gsap.set(aFill, { clipPath: "circle(0px at 50% 50%)" });
+  const letterTransform = calculateLetterScale();
 
   if (!reduceMotion) {
     introTimeline = gsap.timeline({ defaults: { ease: "power4.out" } })
@@ -146,7 +139,11 @@ export function mountLobby({ lenis, reduceMotion, onEnter }) {
         scrub: true,
         invalidateOnRefresh: true,
         onUpdate: (trigger) => {
-          if (trigger.progress >= 0.999) coverViewport();
+          if (phase !== "loading-active" && phase !== "portfolio-active") {
+            phase = trigger.progress >= fadeStart ? "lobby-revealing-loading" : "lobby-active";
+          }
+          const endpointTolerance = 1 / Math.max(1, trigger.end - trigger.start);
+          if (trigger.progress >= 1 - endpointTolerance) finishLobby();
         },
       },
     });
@@ -163,38 +160,47 @@ export function mountLobby({ lenis, reduceMotion, onEnter }) {
       .to(".lobby-rest", {
         opacity: 0,
         yPercent: -55,
-        filter: "blur(10px)",
         duration: 0.2,
       }, "<");
+    zoomTimeline.to(lobby, {
+      opacity: 0,
+      duration: 0.4,
+    }, fadeStart);
   } else {
     gsap.set(aWrap, letterTransform);
     gsap.set(".lobby-rest", { opacity: 0 });
-    coverViewport();
+    gsap.set(lobby, { opacity: 0 });
+    startLoading();
   }
 
-  function coverViewport() {
-    if (loadingStarted || entered) return;
-    loadingStarted = true;
-    introTimeline?.kill();
-    decorativeTweens.forEach((tween) => tween.kill());
+  function finishLobby() {
+    if (endpointHandled || phase === "loading-active" || phase === "portfolio-active") return;
+    endpointHandled = true;
+    phase = "lobby-revealing-loading";
     lobbyScrollTriggers.forEach((trigger) => trigger.disable(false, true));
-    skip.disabled = true;
-
-    const radius = getCoverRadius();
-    gsap.set(aFill, { opacity: 1 });
-    coverTween = gsap.to(aFill, {
-      clipPath: `circle(${radius}px at 50% 50%)`,
-      duration: reduceMotion ? 0 : 0.28,
-      ease: "power2.in",
-      onComplete: startLoading,
+    zoomTimeline?.kill();
+    window.requestAnimationFrame(() => {
+      if (phase !== "lobby-revealing-loading") return;
+      gsap.set(aWrap, calculateLetterScale());
+      gsap.set(".lobby-rest", { opacity: 0, yPercent: -55 });
+      gsap.set(lobby, { opacity: 0 });
+      startLoading();
     });
   }
 
   function startLoading() {
-    if (loadingVisible || entered) return;
-    loadingVisible = true;
-    gsap.set(aFill, { opacity: 1 });
-    gsap.to(loading, { autoAlpha: 1, duration: reduceMotion ? 0 : 0.35, ease: "power2.out" });
+    if (phase === "loading-active" || phase === "portfolio-active") return;
+    endpointHandled = true;
+    phase = "loading-active";
+    loading.setAttribute("aria-hidden", "false");
+    skip.disabled = true;
+    lenis.stop();
+    introTimeline?.kill();
+    decorativeTweens.forEach((tween) => tween.kill());
+    lobbyScrollTriggers.forEach((trigger) => trigger.disable(false, true));
+    gsap.set(lobby, { opacity: 0 });
+    window.removeEventListener("resize", handleResize);
+    window.visualViewport?.removeEventListener("resize", handleResize);
     gsap.to(".lobby-topline, .lobby-side-label, .lobby-coordinate, .lobby-skip, .lobby-particle, .lobby-orbit, .lobby-crosshair", {
       opacity: 0,
       duration: reduceMotion ? 0 : 0.25,
@@ -215,16 +221,19 @@ export function mountLobby({ lenis, reduceMotion, onEnter }) {
   }
 
   function enterPortfolio() {
-    if (entered) return;
-    entered = true;
+    if (phase === "portfolio-active") return;
+    const loadingWasActive = phase === "loading-active";
+    phase = "portfolio-active";
+    loading.setAttribute("aria-hidden", "true");
+    if (!loadingWasActive) gsap.set(lobby, { opacity: 1 });
     if (loadingTween) loadingTween.kill();
-    if (coverTween) coverTween.kill();
     if (introTimeline) introTimeline.kill();
     if (zoomTimeline) zoomTimeline.kill();
     decorativeTweens.forEach((tween) => tween.kill());
     skip.removeEventListener("click", enterPortfolio);
     window.removeEventListener("resize", handleResize);
-    lobbyScrollTriggers.forEach((trigger) => trigger.kill());
+    window.visualViewport?.removeEventListener("resize", handleResize);
+    lobbyScrollTriggers.forEach((trigger) => trigger.kill(false, true));
 
     const reveal = mount.querySelector(".lobby-reveal");
     const duration = reduceMotion ? 0.35 : 0.9;
@@ -261,27 +270,11 @@ export function mountLobby({ lenis, reduceMotion, onEnter }) {
   }
 
   function handleResize() {
-    if (entered) return;
-    if (loadingStarted) {
-      const radius = getCoverRadius();
-      if (loadingVisible) {
-        gsap.set(aFill, { clipPath: `circle(${radius}px at 50% 50%)` });
-      } else {
-        if (coverTween) coverTween.kill();
-        coverTween = gsap.to(aFill, {
-          clipPath: `circle(${radius}px at 50% 50%)`,
-          duration: reduceMotion ? 0 : 0.18,
-          ease: "power2.in",
-          onComplete: startLoading,
-        });
-      }
-      return;
-    }
-    if (reduceMotion) return;
-    letterTransform = calculateLetterScale();
+    if (phase === "loading-active" || phase === "portfolio-active" || reduceMotion) return;
     if (zoomTimeline) zoomTimeline.invalidate();
     ScrollTrigger.refresh();
   }
 
   window.addEventListener("resize", handleResize);
+  window.visualViewport?.addEventListener("resize", handleResize);
 }
